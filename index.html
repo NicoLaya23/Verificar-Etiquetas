@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d7262e">
+<title>StockMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e9eb,#14171a);--panel:light-dark(#fff,#1d2125);--ink:light-dark(#15181b,#eef0f2);--mut:light-dark(#5b646c,#9aa4ad);--line:light-dark(#c3c9ce,#343b42);--red:#d7262e;--redt:light-dark(#a91a21,#ff6b70);--wood:light-dark(#c98f55,#a8743f);--woodl:light-dark(#f6e3cb,#4a3622);--blue:light-dark(#1f5fbf,#6aa2f2);--bluel:light-dark(#dbe7fa,#1c2f4d);--ok:light-dark(#1d7a3e,#58c47e)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif}
+h2{font-size:26px;line-height:1.1;margin:0 0 8px}
+h3{font-size:19px;margin:16px 0 6px}
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+header h1{font-size:24px;margin:0;flex:1}
+header button{background:transparent;border-color:rgba(255,255,255,.6);color:#fff;min-height:40px}
+#estado{font-size:13px;opacity:.9}
+main{padding:14px;max-width:720px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{font:inherit;min-height:46px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.sec{border-color:var(--ink);font-weight:600}
+button:disabled{opacity:.45}
+.big{width:100%;min-height:76px;font:700 26px "Barlow Condensed",sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink)}
+.muted{color:var(--mut);font-size:14px}
+.pos{font:700 clamp(40px,12vw,64px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.niv{display:inline-block;background:var(--ink);color:var(--bg);font:700 26px/1 "Barlow Condensed",sans-serif;padding:6px 12px;border-radius:6px;margin-top:6px}
+.est{display:inline-block;font-weight:600;font-size:14px;padding:2px 8px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.est.ocu{background:var(--woodl);color:var(--ink)}.est.vac{background:color-mix(in srgb,var(--ok) 20%,transparent)}.est.sin{background:color-mix(in srgb,var(--mut) 25%,transparent)}.est.pk{background:var(--bluel)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:4px}
+td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr{color:var(--redt);font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--wood);background:var(--woodl);text-align:left;flex:0 1 auto}
+.chip b{font:700 17px "Barlow Condensed",sans-serif;display:block}
+.chip span{font-size:13px}
+.hist{list-style:none;padding:0;margin:0;font-size:14px}
+.hist li{padding:6px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font:700 13px "Barlow Condensed",sans-serif;padding:1px 6px;border-radius:3px;background:var(--ink);color:var(--bg);margin-right:6px}
+.err{color:var(--redt);font-weight:600;min-height:20px;margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding:3vh 10px;overflow-y:auto;z-index:20}
+.ov.open{display:flex}
+.dlg{background:var(--panel);border-radius:12px;width:min(560px,100%);padding:16px}
+.lin{border-bottom:1px solid var(--line);padding:6px 0 10px}
+.lin .row>*{flex:1 1 110px}
+.inpbtn{display:flex;gap:8px}.inpbtn input{flex:1}.inpbtn button{flex:none}
+#scan{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
+#scan.open{display:flex}
+#scan video{flex:1;width:100%;object-fit:cover;min-height:0}
+#scan .bar{padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;background:#111;color:#fff}
+#scan .bar span{flex:1;font-size:15px}
+#scan .aim{position:absolute;left:50%;top:40%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none}
+.vgrid{display:flex;flex-wrap:wrap;gap:6px}.vgrid button{min-width:52px;font:700 18px "Barlow Condensed",sans-serif}
+.vgrid button.done{border-color:var(--ok);color:var(--ok)}
+.bar2{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0}.bar2 i{display:block;height:100%;background:var(--ok)}
+.exp{text-align:center;padding:10px 0}
+.flash{animation:fl .6s}@keyframes fl{from{background:color-mix(in srgb,var(--ok) 45%,transparent)}to{background:transparent}}
+.cmp{font:700 30px "Barlow Condensed",sans-serif}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.dots i{width:16px;height:16px;border-radius:3px;background:var(--line)}.dots i.ok{background:var(--ok)}.dots i.fa{background:var(--redt)}.dots i.cur{outline:2px solid var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:40;font-weight:600;max-width:92vw}
+#labels{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm}
+.lab{border:1px dashed #999;border-radius:3mm;padding:3mm;display:flex;align-items:center;gap:3mm;break-inside:avoid;background:#fff;color:#000}
+.lab b{font:700 30px "Barlow Condensed",sans-serif}
+.lab svg{width:30mm;height:30mm;flex:none}
+@media print{header,main>*:not(#vEtq),#vEtq>*:not(#labels){display:none!important}body{background:#fff}main{padding:0;max-width:none}#labels{gap:3mm}}
+</style>
+</head>
+<body>
+<header><h1>StockMaster</h1><span id="estado">Conectando…</span><button id="bHome" aria-label="Inicio">Inicio</button></header>
+<main>
+  <section id="vHome">
+    <button class="pri big" id="bScan">Escanear</button>
+    <p class="muted" style="text-align:center;margin:6px 0 12px">Etiqueta de posición o de pallet</p>
+    <div class="card">
+      <label for="manual">O escribí el código</label>
+      <div class="inpbtn"><input id="manual" placeholder="Ej.: GMUG4, P05-12-N3 o PAL-00012" autocapitalize="characters" autocomplete="off"><button class="sec" id="bManual">Ir</button></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Fuera de posición</h3><div class="chips" id="fuera"></div></div>
+    <div class="acts">
+      <button class="pri" data-go="vVer" style="grid-column:1/-1">Verificar etiquetas</button>
+      <button class="sec" data-go="vBus">Buscar artículo</button>
+      <button class="sec" data-go="vMov">Últimos movimientos</button>
+      <button class="sec" data-go="vEtq">Etiquetas de pallet</button>
+      <button class="sec" data-go="vAju">Ajustes</button>
+    </div>
+  </section>
+  <section id="vDet" hidden></section>
+  <section id="vVer" hidden>
+    <div class="card" id="verSel"><h2>Verificar etiquetas</h2><p class="muted">Elegí el pasillo. La app te guía posición por posición, nivel 1 a 5.</p><div class="vgrid" id="verPas"></div></div>
+    <div class="card" id="verRun" hidden></div>
+  </section>
+  <section id="vBus" hidden class="card">
+    <h2>¿Dónde está?</h2>
+    <label for="fBus">Código o parte del nombre</label>
+    <input id="fBus" list="arts" placeholder="Ej.: 4581 o harina">
+    <div id="busOut" style="margin-top:10px"></div>
+  </section>
+  <section id="vMov" hidden class="card"><h2>Últimos movimientos</h2><p class="muted">Los 40 más recientes. La historia completa está en la hoja Movimientos.</p><ul class="hist" id="movList"></ul></section>
+  <section id="vEtq" hidden>
+    <div class="card">
+      <h2>Etiquetas de pallet</h2>
+      <p class="muted" id="etqInfo"></p>
+      <div class="row"><div><label for="eDesde">Desde N°</label><input id="eDesde" type="number" inputmode="numeric" min="1"></div><div><label for="eCant">Cantidad</label><input id="eCant" type="number" inputmode="numeric" min="2" value="20" step="2"></div></div>
+      <div class="acts"><button class="sec" id="bGen">Ver etiquetas</button><button class="pri" id="bPrint">Imprimir</button></div>
+    </div>
+    <div id="labels"></div>
+  </section>
+  <section id="vAju" hidden class="card">
+    <h2>Ajustes</h2>
+    <label for="aUrl">URL del script (termina en /exec)</label><input id="aUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="aClave">Clave</label><input id="aClave" type="password">
+    <label for="aUser">Tu nombre</label><input id="aUser" autocomplete="name">
+    <div class="acts"><button class="pri" id="bSaveCfg">Guardar y conectar</button></div>
+    <div class="err" id="cfgErr"></div>
+  </section>
+</main>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="scan"><video id="video" playsinline muted></video><div class="aim"></div><div class="bar"><span id="scanMsg">Apuntá al QR</span><button id="scanClose">Cerrar</button></div></div>
+<datalist id="arts"></datalist>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=(n,w=2)=>String(n).padStart(w,'0');
+const fv=v=>v&&v.length>=10?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):(v||'');
+const pronto=v=>(new Date(v+'T12:00')-new Date())/864e5<120;
+const lvl=c=>+String(c).slice(-1);
+const FUERA='Fuera de posición';
+const LS={get:k=>{try{return localStorage.getItem('sm2-'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('sm2-'+k,v)}catch(e){}}};
+const CFG={url:LS.get('url'),clave:LS.get('clave'),user:LS.get('user')};
+let POS=[],PS=new Set(),ETQ=new Map(),BYETQ=new Map(),ST={pal:{},pk:{},rel:{}},MOVS=[],ULT=0,ART=new Map();
+let PROW=new Map();
+function setPos(rows){POS=rows.map(p=>p[0]);PS=new Set(POS);ETQ=new Map(rows.map(p=>[p[0],p[1]]));PROW=new Map(rows.map(p=>[p[0],p]));BYETQ=new Map(rows.filter(p=>p[1]).map(p=>[String(p[1]).toUpperCase(),p[0]]))}
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+
+/* ---------- servidor ---------- */
+async function api(accion,datos={}){
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(CFG.url))throw new Error('Falta la URL del script en Ajustes.');
+  const r=await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion,clave:CFG.clave,usuario:CFG.user,...datos})});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'Error del servidor');
+  if(j.st)ST=j.st;if(j.movs)MOVS=j.movs;if(j.ultEtiqueta!==undefined)ULT=j.ultEtiqueta;
+  return j;
+}
+async function init(){
+  $('#estado').textContent='Conectando…';
+  try{
+    const j=await api('init');
+    setPos(j.pos);
+    $('#estado').textContent=POS.length+' posiciones · '+Object.keys(ST.pal).length+' pallets';
+    home();
+  }catch(e){$('#estado').textContent='Sin conexión';go('vAju');$('#cfgErr').textContent=e.message}
+}
+async function op(o){
+  const j=await api('op',{op:o});
+  $('#estado').textContent=POS.length+' posiciones · '+Object.keys(ST.pal).length+' pallets';
+  return j;
+}
+
+/* ---------- navegación ---------- */
+const VIEWS=['vHome','vDet','vVer','vBus','vMov','vEtq','vAju'];
+function go(v){VIEWS.forEach(x=>$('#'+x).hidden=x!==v);if(v==='vMov')renderMov();if(v==='vVer')verMenu();if(v==='vEtq')etqInit();if(v==='vBus')renderBus();if(v==='vAju'){$('#aUrl').value=CFG.url;$('#aClave').value=CFG.clave;$('#aUser').value=CFG.user}scrollTo(0,0)}
+function home(){
+  const f=Object.values(ST.pal).filter(p=>p.ubic===FUERA);
+  $('#fuera').innerHTML=f.length?f.map(p=>`<button class="chip" data-pal="${esc(p.id)}"><b>${esc(p.id)}</b><span>${p.lin.reduce((s,l)=>s+l.b,0)} b · salió de ${esc(p.orig)}</span></button>`).join(''):'<span class="muted">No hay pallets abajo.</span>';
+  go('vHome');
+}
+
+/* ---------- lectura de códigos ---------- */
+function resolver(t){
+  const raw=String(t||'').trim(),u=raw.toUpperCase();
+  let m=u.match(/PAL\s*-?\s*0*(\d{1,6})/);if(m)return{tipo:'pal',id:'PAL-'+pad(m[1],5),raw};
+  m=u.match(/P(\d{2})-(\d{2})-N(\d)/);if(m&&PS.has(m[0]))return{tipo:'pos',c:m[0],raw};
+  m=u.match(/ALM\D*(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})/);if(m){const c=`P${pad(+m[1])}-${pad(+m[2])}-N${+m[3]}`;if(PS.has(c))return{tipo:'pos',c,raw}}
+  if(BYETQ.has(u))return{tipo:'pos',c:BYETQ.get(u),raw};
+  for(const tok of u.split(/[^A-Z0-9]+/))if(tok.length===5&&BYETQ.has(tok))return{tipo:'pos',c:BYETQ.get(tok),raw};
+  return{tipo:'?',raw};
+}
+function abrir(r){
+  if(r.tipo==='pos')return verPos(r.c);
+  if(r.tipo==='pal'){if(ST.pal[r.id])return verPal(r.id);return msg('Pallet sin alta',`<p><b>${esc(r.id)}</b> todavía no está cargado. Para darlo de alta, escaneá primero la posición donde está.</p>`)}
+  msg('Código no reconocido',`<p>Leí: <b>${esc(r.raw)}</b></p><p class="muted">No coincide con ninguna etiqueta de la planilla. Si es una etiqueta de posición, revisá en la hoja Posiciones el código de esa posición.</p>`);
+}
+
+/* ---------- cámara ---------- */
+let stream=null,scanCb=null,det=null,loop=0;
+async function escanear(cb,texto){
+  scanCb=cb;$('#scanMsg').textContent=texto||'Apuntá al QR';$('#scan').classList.add('open');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});
+    const v=$('#video');v.srcObject=stream;await v.play();
+    if('BarcodeDetector'in window){try{det=new BarcodeDetector({formats:['qr_code','code_128','ean_13','data_matrix']})}catch(e){det=null}}
+    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    const tick=async()=>{
+      if(!stream)return;
+      let txt=null;
+      try{
+        if(det){const r=await det.detect(v);if(r.length)txt=r[0].rawValue}
+        else if(window.jsQR&&v.videoWidth){const w=640,h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const q=jsQR(cx.getImageData(0,0,w,h).data,w,h);if(q)txt=q.data}
+      }catch(e){}
+      if(txt){navigator.vibrate?.(80);cerrarScan();scanCb&&scanCb(txt);return}
+      loop=setTimeout(tick,120);
+    };tick();
+  }catch(e){$('#scanMsg').textContent='No pude abrir la cámara: '+e.message}
+}
+function cerrarScan(){clearTimeout(loop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#scan').classList.remove('open')}
+
+/* ---------- vistas ---------- */
+const palEn=c=>Object.values(ST.pal).find(p=>p.ubic===c);
+const estado=c=>lvl(c)===1?'pk':palEn(c)?'ocu':ST.rel[c]?'vac':'sin';
+const ESTXT={pk:'Picking',ocu:'Con pallet',vac:'Vacía',sin:'Sin relevar'};
+const lname=l=>l.a+' · '+(l.d||ART.get(l.a)||'');
+function tabla(ls){
+  if(!ls.length)return '<p class="muted">Sin mercadería.</p>';
+  return `<table><thead><tr><th>Artículo</th><th class="n">Bultos</th><th class="n">Vence</th></tr></thead><tbody>${ls.map(l=>`<tr><td>${esc(lname(l))}</td><td class="n">${l.b}</td><td class="n${pronto(l.v)?' pr':''}">${fv(l.v)}</td></tr>`).join('')}</tbody></table>`;
+}
+function hist(f){const m=MOVS.filter(f).slice(0,6);return m.length?`<h3>Últimos movimientos</h3><ul class="hist">${m.map(x=>`<li><span class="tag">${esc(x[3])}</span>${esc(fv(x[0]).slice(0,5))} ${esc(x[1])} · ${esc(x[5]||'')} → ${esc(x[6]||'')} · ${esc(x[7])} ${x[10]!==''?esc(x[10])+' b':''}</li>`).join('')}</ul>`:''}
+let CUR=null;
+function verPos(c){
+  CUR={tipo:'pos',c};const e=estado(c),p=palEn(c),[,pa,po,n]=c.match(/P(\d+)-(\d+)-N(\d)/);
+  let body='';
+  if(e==='ocu')body=`<h3>${esc(p.id)}</h3>${tabla(p.lin)}<div class="acts"><button class="pri" data-a="bajar">Bajar</button><button class="sec" data-a="sacar">Sacar bultos</button><button data-a="ajuste">Ajustar</button><button data-a="verpal">Ver pallet</button></div>`;
+  else if(e==='pk')body=`${tabla(ST.pk[c]||[])}<div class="acts"><button class="pri" data-a="salida"${(ST.pk[c]||[]).length?'':' disabled'}>Salida a pedido</button><button class="sec" data-a="cargapk">Cargar mercadería</button><button data-a="ajustepk"${(ST.pk[c]||[]).length?'':' disabled'}>Ajustar</button></div>`;
+  else body=`<div class="acts"><button class="pri" data-a="alta">Alta de pallet acá</button>${e==='sin'?'<button class="sec" data-a="vacia">Está vacía</button>':''}${Object.values(ST.pal).some(x=>x.ubic===FUERA)?'<button class="sec" data-a="ubicaraca">Ubicar acá un pallet de abajo</button>':''}</div>`;
+  $('#vDet').innerHTML=`<div class="card"><div class="pos">P${pa}-${po}</div><span class="niv">NIVEL ${n}</span><span class="est ${e}">${ESTXT[e]}</span><p class="muted">Pasillo ${+pa} · posición ${+po} · etiqueta ${esc(ETQ.get(c)||'sin etiqueta')}</p>${body}${hist(x=>x[5]===c||x[6]===c)}</div>`;
+  go('vDet');
+}
+function verPal(id){
+  CUR={tipo:'pal',id};const p=ST.pal[id],tot=p.lin.reduce((s,l)=>s+l.b,0),fuera=p.ubic===FUERA;
+  $('#vDet').innerHTML=`<div class="card"><div class="pos">${esc(p.id)}</div><p class="muted">${fuera?'Fuera de posición · salió de '+esc(p.orig):'En '+esc(p.ubic)} · ${tot} bultos · alta ${esc(fv(p.alta))}</p>${tabla(p.lin)}
+  <div class="acts">${fuera?'<button class="pri" data-a="ubicar">Ubicar (escanear destino)</button>':'<button class="pri" data-a="bajar">Bajar</button>'}<button class="sec" data-a="sacar"${tot?'':' disabled'}>Sacar bultos</button><button data-a="ajuste"${tot?'':' disabled'}>Ajustar</button>${tot?'':'<button class="pri" data-a="baja">Pallet vacío: dar de baja</button>'}${fuera?'':'<button data-a="verpos">Ver posición</button>'}</div>${hist(x=>x[4]===id)}</div>`;
+  go('vDet');
+}
+const refrescar=()=>{if(!CUR)return home();if(CUR.tipo==='pos')return verPos(CUR.c);if(ST.pal[CUR.id])return verPal(CUR.id);home()};
+
+/* ---------- formularios ---------- */
+const ov=$('#ov'),dlg=$('#dlg');
+const cerrar=()=>{ov.classList.remove('open');dlg.innerHTML=''};
+function msg(t,h){dlg.innerHTML=`<h2>${t}</h2>${h}<div class="acts"><button class="pri" id="okm">Entendido</button></div>`;ov.classList.add('open');$('#okm').onclick=cerrar}
+function form(html,onOk,okTxt='Confirmar',after){
+  dlg.innerHTML=html+`<div class="err" id="ferr"></div><div class="acts"><button class="pri" id="fok">${okTxt}</button><button id="fcan">Cancelar</button></div>`;
+  ov.classList.add('open');$('#fcan').onclick=cerrar;
+  $('#fok').onclick=async()=>{
+    const b=$('#fok');b.disabled=true;b.textContent='Guardando…';$('#ferr').textContent='';
+    try{await onOk();cerrar();toast('Guardado');(after||refrescar)()}catch(e){$('#ferr').textContent=e.message;b.disabled=false;b.textContent=okTxt}
+  };
+}
+const artOf=v=>{const c=String(v).trim().split(/\s|·/)[0];return ART.has(c)?c:null};
+const linHTML=i=>`<div class="lin" data-i="${i}"><label for="la${i}">Artículo</label><input id="la${i}" list="arts" placeholder="Código o nombre"><div class="row"><div><label for="lb${i}">Bultos</label><input id="lb${i}" type="number" min="1" inputmode="numeric"></div><div><label for="lv${i}">Vencimiento</label><input id="lv${i}" type="date"></div></div></div>`;
+function leerLineas(){
+  const out=[];
+  for(const r of dlg.querySelectorAll('.lin')){
+    const i=r.dataset.i,raw=$('#la'+i).value,a=artOf(raw),b=+$('#lb'+i).value,v=$('#lv'+i).value;
+    if(!raw&&!b&&!v)continue;
+    if(!a)throw new Error('Elegí el artículo de la lista de Keuken.');
+    if(!(b>0))throw new Error('Poné la cantidad de bultos.');
+    if(!v)throw new Error('El vencimiento es obligatorio.');
+    out.push({a,d:ART.get(a)||'',v,b});
+  }
+  if(!out.length)throw new Error('Cargá al menos un artículo.');
+  return out;
+}
+function lineasForm(extra){let n=1;return{html:`${extra||''}<div id="lins">${linHTML(0)}</div><button id="addl" style="margin-top:8px">+ Otro artículo (mezclado)</button>`,bind:()=>{$('#addl').onclick=()=>{$('#lins').insertAdjacentHTML('beforeend',linHTML(n));n++}}}}
+const optLin=ls=>ls.map((l,i)=>`<option value="${i}">${esc(lname(l))} · ${l.b} b · vence ${fv(l.v)}</option>`).join('');
+function confirmarPos(c){const[,pa,po,n]=c.match(/P(\d+)-(\d+)-N(\d)/);return `<div class="pos" style="font-size:44px">P${pa}-${po}</div><span class="niv">NIVEL ${n}</span>`}
+
+const A={
+  alta(){
+    const c=CUR.c,f=lineasForm(`<h2>Alta de pallet</h2>${confirmarPos(c)}<label for="fpal">Etiqueta del pallet</label><div class="inpbtn"><input id="fpal" placeholder="PAL-00012" autocapitalize="characters"><button class="sec" id="spal">Escanear</button></div>`);
+    form(f.html,async()=>{const id=resolver($('#fpal').value);if(id.tipo!=='pal')throw new Error('Escaneá o escribí la etiqueta PAL del pallet.');await op({tipo:'ALTA',pallet:id.id,pos:c,lineas:leerLineas()})},'Dar de alta');
+    f.bind();$('#spal').onclick=()=>escanear(t=>{ov.classList.add('open');$('#fpal').value=resolver(t).id||t},'Escaneá la etiqueta del pallet');
+  },
+  vacia(){form(`<h2>¿Confirmás que está vacía?</h2>${confirmarPos(CUR.c)}`,()=>op({tipo:'VACIA',pos:CUR.c}),'Sí, está vacía')},
+  bajar(){const p=CUR.tipo==='pal'?ST.pal[CUR.id]:palEn(CUR.c);form(`<h2>Bajar ${esc(p.id)}</h2><p>Sale de <b>${esc(p.ubic)}</b> y queda fuera de posición.</p><label for="fobs">Motivo (opcional)</label><input id="fobs" placeholder="Ej.: reponer picking">`,async()=>{await op({tipo:'BAJAR',pallet:p.id,obs:$('#fobs').value});CUR={tipo:'pal',id:p.id}},'Bajar')},
+  sacar(){
+    const p=CUR.tipo==='pal'?ST.pal[CUR.id]:palEn(CUR.c),base=(p.ubic===FUERA?p.orig:p.ubic),sug=base.slice(0,6)+'-N1';
+    const pks=POS.filter(c=>lvl(c)===1&&c.slice(0,3)===base.slice(0,3));
+    form(`<h2>Sacar bultos de ${esc(p.id)}</h2><label for="fl">Artículo</label><select id="fl">${optLin(p.lin)}</select><label for="fq">Bultos</label><input id="fq" type="number" min="1" inputmode="numeric"><label for="fd">Destino</label><div class="inpbtn"><select id="fd">${pks.map(c=>`<option${c===sug?' selected':''}>${c}</option>`).join('')}<option value="PEDIDO">Salida directa a pedido</option></select><button class="sec" id="sd">Escanear</button></div>`,async()=>{
+      const l=p.lin[+$('#fl').value];await op({tipo:'SACAR',pallet:p.id,a:l.a,v:l.v,q:+$('#fq').value,dest:$('#fd').value});CUR={tipo:'pal',id:p.id};
+    },'Sacar');
+    $('#sd').onclick=()=>escanear(t=>{ov.classList.add('open');const r=resolver(t);if(r.tipo==='pos'&&lvl(r.c)===1){if(![...$('#fd').options].some(o=>o.value===r.c))$('#fd').insertAdjacentHTML('afterbegin',`<option>${r.c}</option>`);$('#fd').value=r.c}else $('#ferr').textContent='Eso no es una etiqueta de picking (nivel 1).'},'Escaneá la etiqueta del nivel 1');
+  },
+  ubicar(){
+    const p=ST.pal[CUR.id];
+    escanear(t=>{const r=resolver(t);if(r.tipo!=='pos')return msg('No es una posición',`<p>Leí: ${esc(r.raw)}</p>`);
+      form(`<h2>Ubicar ${esc(p.id)} en</h2>${confirmarPos(r.c)}<p class="muted">${r.c===p.orig?'Es su posición original.':'Posición original: '+esc(p.orig)}</p>`,async()=>{await op({tipo:'UBICAR',pallet:p.id,dest:r.c});CUR={tipo:'pos',c:r.c}},'Confirmar ubicación')},'Escaneá la posición destino');
+  },
+  ubicaraca(){const c=CUR.c,f=Object.values(ST.pal).filter(p=>p.ubic===FUERA);form(`<h2>Ubicar en</h2>${confirmarPos(c)}<label for="fp">Pallet</label><select id="fp">${f.map(p=>`<option>${esc(p.id)}</option>`).join('')}</select>`,()=>op({tipo:'UBICAR',pallet:$('#fp').value,dest:c}),'Ubicar')},
+  ajuste(){const p=CUR.tipo==='pal'?ST.pal[CUR.id]:palEn(CUR.c);form(`<h2>Ajustar ${esc(p.id)}</h2><label for="fl">Artículo</label><select id="fl">${optLin(p.lin)}</select><label for="fq">Bultos reales</label><input id="fq" type="number" min="0" inputmode="numeric"><label for="fm">Motivo</label><input id="fm" placeholder="Ej.: rotura, error de conteo">`,()=>{const l=p.lin[+$('#fl').value];return op({tipo:'AJUSTE',pallet:p.id,a:l.a,v:l.v,nuevo:$('#fq').value===''?-1:+$('#fq').value,motivo:$('#fm').value})},'Ajustar')},
+  ajustepk(){const c=CUR.c,ls=ST.pk[c]||[];form(`<h2>Ajustar picking</h2>${confirmarPos(c)}<label for="fl">Artículo</label><select id="fl">${optLin(ls)}</select><label for="fq">Bultos reales</label><input id="fq" type="number" min="0" inputmode="numeric"><label for="fm">Motivo</label><input id="fm">`,()=>{const l=ls[+$('#fl').value];return op({tipo:'AJUSTE',pos:c,a:l.a,v:l.v,nuevo:$('#fq').value===''?-1:+$('#fq').value,motivo:$('#fm').value})},'Ajustar')},
+  baja(){const p=ST.pal[CUR.id];form(`<h2>Dar de baja ${esc(p.id)}</h2><p>El pallet está vacío. Se cierra y la posición queda libre.</p>`,async()=>{await op({tipo:'BAJA',pallet:p.id});CUR=null},'Dar de baja')},
+  salida(){const c=CUR.c,ls=ST.pk[c];form(`<h2>Salida a pedido</h2>${confirmarPos(c)}<label for="fl">Artículo</label><select id="fl">${optLin(ls)}</select><label for="fq">Bultos</label><input id="fq" type="number" min="1" inputmode="numeric"><label for="fpe">N° de pedido (opcional)</label><input id="fpe">`,()=>{const l=ls[+$('#fl').value];return op({tipo:'SALIDA',pos:c,a:l.a,v:l.v,q:+$('#fq').value,pedido:$('#fpe').value})},'Registrar salida')},
+  cargapk(){const c=CUR.c,f=lineasForm(`<h2>Cargar picking</h2>${confirmarPos(c)}`);form(f.html,()=>op({tipo:'CARGA_PK',pos:c,lineas:leerLineas()}),'Guardar');f.bind()},
+  verpal(){verPal(palEn(CUR.c).id)},
+  verpos(){verPos(ST.pal[CUR.id].ubic)}
+};
+
+/* ---------- verificar etiquetas ---------- */
+let VP=0,VL=[],VI=0,AUTO=true;
+const verif=r=>/Verificado por QR|Sin etiqueta/.test(r?.[3]||'');
+function verLista(p){
+  const pp=pad(p);let l=POS.filter(c=>c.slice(1,3)===pp);
+  if(!l.length)for(let i=1;i<=18;i++)for(let n=1;n<=5;n++)l.push(`P${pp}-${pad(i)}-N${n}`);
+  const extra=(LS.get('extra'+p)||'').split(',').filter(Boolean);l=[...new Set(l.concat(extra))];
+  return l.sort((a,b)=>a.slice(4,6)-b.slice(4,6)||lvl(a)-lvl(b));
+}
+function verMenu(){
+  $('#verSel').hidden=false;$('#verRun').hidden=true;
+  $('#verPas').innerHTML=Array.from({length:12},(_,i)=>i+1).map(p=>{const l=verLista(p),d=l.filter(c=>verif(PROW.get(c))).length;return `<button data-vp="${p}" class="${d===l.length?'done':''}">${p}<br><span class="muted" style="font:12px Barlow">${d}/${l.length}</span></button>`}).join('');
+}
+function verStart(p){VP=p;VL=verLista(p);VI=+LS.get('vi'+p)||0;const f=VL.findIndex(c=>!verif(PROW.get(c)));if(VI>=VL.length||verif(PROW.get(VL[VI])))VI=f<0?0:f;$('#verSel').hidden=true;$('#verRun').hidden=false;verDraw()}
+function verDraw(flash){
+  LS.set('vi'+VP,VI);
+  const c=VL[VI],r=PROW.get(c)||[],done=VL.filter(x=>verif(PROW.get(x))).length,[,pa,po,n]=c.match(/P(\d+)-(\d+)-N(\d)/);
+  const posL=VL.filter(x=>x.slice(0,6)===c.slice(0,6));
+  $('#verRun').innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">Pasillo ${VP}</h2><span class="muted" style="text-align:right">${done} de ${VL.length} verificadas</span></div>
+  <div class="bar2"><i style="width:${done/VL.length*100}%"></i></div>
+  <div class="exp${flash?' flash':''}"><div class="muted">Escaneá la etiqueta de</div><div class="pos">P${pa}-${po}</div><span class="niv">NIVEL ${n}</span>
+  <p class="muted">En la planilla: <b>${esc(r[1]||'sin código')}</b> · ${esc(r[2]||'no está')}${verif(r)?' · ya verificada':''}</p>
+  <div class="dots" style="justify-content:center">${posL.map(x=>{const q=PROW.get(x);return `<i class="${verif(q)?(q[2]==='FALTA ETIQUETA'?'fa':'ok'):''}${x===c?' cur':''}" title="${x}"></i>`}).join('')}</div></div>
+  <button class="pri big" id="vScan">Escanear</button>
+  <div class="inpbtn" style="margin-top:8px"><input id="vMan" placeholder="O escribí el código" autocapitalize="characters" autocomplete="off"><button class="sec" id="vManB">OK</button></div>
+  <div class="acts"><button id="vPrev">← Anterior</button><button id="vSkip">Saltear →</button><button class="sec" id="vSin">Sin etiqueta</button>${n==='5'&&!PS.has(c.slice(0,8)+'6')&&!VL.includes(c.slice(0,8)+'6')?'<button id="vN6">+ Nivel 6</button>':''}</div>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="vAuto" style="width:auto;min-height:0" ${AUTO?'checked':''}> Abrir la cámara sola para la siguiente</label>
+  <div class="acts"><button id="vBack">Elegir otro pasillo</button></div>`;
+  $('#vScan').onclick=()=>escanear(t=>verCode(t),'P'+pa+'-'+po+' · NIVEL '+n);
+  $('#vManB').onclick=()=>{const v=$('#vMan').value.trim();if(v)verCode(v)};
+  $('#vPrev').onclick=()=>{VI=Math.max(0,VI-1);verDraw()};
+  $('#vSkip').onclick=()=>{VI=Math.min(VL.length-1,VI+1);verDraw()};
+  $('#vSin').onclick=()=>form(`<h2>Sin etiqueta</h2>${confirmarPos(c)}<p>Queda como FALTA ETIQUETA en la planilla.</p>`,()=>verSave(c,'FALTA',''),'Confirmar',verNext);
+  $('#vAuto').onchange=e=>AUTO=e.target.checked;
+  $('#vBack').onclick=verMenu;
+  const b6=$('#vN6');if(b6)b6.onclick=()=>{const k=c.slice(0,8)+'6',ex=(LS.get('extra'+VP)||'').split(',').filter(Boolean);ex.push(k);LS.set('extra'+VP,ex.join(','));VL=verLista(VP);VI=VL.indexOf(k);verDraw()};
+}
+async function verSave(c,estado,codigo){
+  const r=PROW.get(c)||[];
+  const j=await api('verif',{pos:c,estado,codigo,antes:r[1]||''});setPos(j.pos);
+}
+function verNext(){
+  let k=VI+1;while(k<VL.length&&verif(PROW.get(VL[k])))k++;
+  if(k>=VL.length){const f=VL.findIndex(x=>!verif(PROW.get(x)));if(f<0){verDraw(true);return msg('¡Pasillo '+VP+' completo!','<p>Todas las etiquetas quedaron verificadas en la planilla.</p>')}k=f}
+  VI=k;verDraw(true);
+  if(AUTO){const c=VL[VI],[,pa,po,n]=c.match(/P(\d+)-(\d+)-N(\d)/);setTimeout(()=>escanear(t=>verCode(t),'P'+pa+'-'+po+' · NIVEL '+n),700)}
+}
+async function verCode(t){
+  const c=VL[VI],raw=String(t).trim().toUpperCase(),m=raw.match(/[A-Z0-9]{5}/),cod=m?m[0]:raw,r=PROW.get(c)||[],pl=String(r[1]||'').toUpperCase();
+  const otra=BYETQ.get(cod);
+  if(otra&&otra!==c)return msg('Esa etiqueta es de otra posición',`<p>El código <b>${esc(cod)}</b> en la planilla es de <b>${esc(otra)}</b>.</p><p class="muted">Seguramente escaneaste la etiqueta de al lado. Esperaba ${esc(c)}. No guardé nada.</p>`);
+  if(cod===pl||!pl){try{$('#estado').textContent='Guardando…';await verSave(c,'OK',cod);$('#estado').textContent='Guardado';navigator.vibrate?.(60);verNext()}catch(e){msg('No se pudo guardar',`<p>${esc(e.message)}</p>`)}return}
+  form(`<h2>No coincide</h2>${confirmarPos(c)}<p style="margin-top:12px">Planilla: <span class="cmp">${esc(pl||'—')}</span><br>Escaneado: <span class="cmp" style="color:var(--ok)">${esc(cod)}</span></p><p class="muted">Corregir guarda el código escaneado y la marca OK.</p>`,()=>verSave(c,'OK',cod),'Corregir',verNext);
+}
+$('#verPas').onclick=e=>{const b=e.target.closest('[data-vp]');if(b)verStart(+b.dataset.vp)};
+
+/* ---------- buscar, movimientos, etiquetas ---------- */
+function renderBus(){
+  const q=$('#fBus').value.trim().toLowerCase();if(!q){$('#busOut').innerHTML='<p class="muted">Escribí un código o parte del nombre.</p>';return}
+  const cod=artOf(q),hit=l=>l.a===cod||l.a.includes(q)||lname(l).toLowerCase().includes(q),r=[];
+  Object.values(ST.pal).forEach(p=>p.lin.forEach(l=>{if(hit(l))r.push({d:p.ubic,p:p.id,l})}));
+  Object.entries(ST.pk).forEach(([c,ls])=>ls.forEach(l=>{if(hit(l))r.push({d:c+' (picking)',p:'',l})}));
+  r.sort((x,y)=>x.l.v.localeCompare(y.l.v));
+  $('#busOut').innerHTML=r.length?`<p class="muted">Ordenado por vencimiento: primero lo que vence antes.</p><table><thead><tr><th>Dónde</th><th>Artículo</th><th class="n">Bultos</th><th class="n">Vence</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.d)}<br><span class="muted">${esc(x.p)}</span></td><td>${esc(lname(x.l))}</td><td class="n">${x.l.b}</td><td class="n${pronto(x.l.v)?' pr':''}">${fv(x.l.v)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No hay stock cargado de ese artículo.</p>';
+}
+function renderMov(){$('#movList').innerHTML=MOVS.map(x=>`<li><span class="tag">${esc(x[3])}</span>${esc(fv(x[0]).slice(0,5))} ${esc(x[1])} · ${esc(x[2])}<br>${esc(x[4]||'')} ${esc(x[5]||'')} → ${esc(x[6]||'')} · ${esc(x[7])} ${esc(x[8])} ${x[10]!==''?'· '+esc(x[10])+' b':''} ${x[11]?'· '+esc(x[11]):''}</li>`).join('')||'<li class="muted">Todavía no hay movimientos.</li>'}
+function etqInit(){$('#etqInfo').textContent='Última etiqueta impresa o usada: '+(ULT?'PAL-'+pad(ULT,5):'ninguna')+'. Se imprimen de a 2 por fila, para hojas A4 autoadhesivas.';if(!$('#eDesde').value)$('#eDesde').value=ULT+1;genEtq()}
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function genEtq(){const d=+$('#eDesde').value||1,n=Math.min(+$('#eCant').value||20,200);let h='';for(let i=d;i<d+n;i++){const id='PAL-'+pad(i,5);h+=`<div class="lab">${qrSvg(id)}<b>${id}</b></div>`}$('#labels').innerHTML=h}
+$('#bGen').onclick=genEtq;
+$('#bPrint').onclick=async()=>{genEtq();const hasta=(+$('#eDesde').value||1)+(+$('#eCant').value||20)-1;try{await api('etiquetas',{hasta:Math.max(hasta,ULT)})}catch(e){}window.print()};
+
+/* ---------- eventos ---------- */
+$('#bScan').onclick=()=>escanear(t=>abrir(resolver(t)));
+$('#bManual').onclick=()=>{const v=$('#manual').value;if(v.trim())abrir(resolver(v))};
+$('#manual').onkeydown=e=>{if(e.key==='Enter')$('#bManual').click()};
+$('#bHome').onclick=()=>{CUR=null;home()};
+$('#scanClose').onclick=cerrarScan;
+$('#fuera').onclick=e=>{const b=e.target.closest('[data-pal]');if(b)verPal(b.dataset.pal)};
+$('#vDet').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a]()};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#fBus').oninput=renderBus;
+$('#bSaveCfg').onclick=()=>{CFG.url=$('#aUrl').value.trim();CFG.clave=$('#aClave').value;CFG.user=$('#aUser').value.trim();['url','clave','user'].forEach(k=>LS.set(k,CFG[k]));$('#cfgErr').textContent='';init()};
+ov.onclick=e=>{if(e.target===ov)cerrar()};
+
+fetch('kk.json').then(r=>r.json()).then(rows=>{ART=new Map(rows.map(k=>[String(k[0]),k[3]]));$('#arts').innerHTML=rows.map(k=>`<option value="${esc(k[0]+' · '+k[3])}">`).join('')}).catch(()=>toast('No pude cargar la lista de Keuken (kk.json)'));
+if(CFG.url)init();else{$('#estado').textContent='Falta configurar';go('vAju')}
+}
+</script>
+</body>
+</html>
